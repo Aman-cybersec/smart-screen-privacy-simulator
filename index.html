@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Screen Privacy Simulator 2.0</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     SIDEBAR NAVIGATION
+============================================================ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <span class="brand-shield">&#9632;</span>
+    </div>
+    <div>
+      <div class="brand-name">SmartPrivacy</div>
+      <div class="brand-version">v2.0</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-item active" data-section="dashboard">
+      <span class="nav-icon">&#9636;</span> Dashboard
+    </a></li>
+    <li><a href="#" class="nav-item" data-section="simulator">
+      <span class="nav-icon">&#9633;</span> Screen Simulator
+    </a></li>
+  </ul>
+
+  <div class="nav-section-label">PROTECTION</div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-item" data-section="controls">
+      <span class="nav-icon">&#9632;</span> Privacy Controls
+    </a></li>
+    <li><a href="#" class="nav-item" data-section="attacks">
+      <span class="nav-icon">&#9650;</span> Attack Lab
+    </a></li>
+    <li><a href="#" class="nav-item" data-section="risk">
+      <span class="nav-icon">&#9670;</span> Risk Analysis
+    </a></li>
+  </ul>
+
+  <div class="nav-section-label">INSIGHTS</div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-item" data-section="analytics">
+      <span class="nav-icon">&#9642;</span> Analytics
+    </a></li>
+    <li><a href="#" class="nav-item" data-section="quiz">
+      <span class="nav-icon">&#9644;</span> Awareness Quiz
+    </a></li>
+    <li><a href="#" class="nav-item" data-section="presentation">
+      <span class="nav-icon">&#9646;</span> Presentation
+    </a></li>
+  </ul>
+
+  <div class="sidebar-status">
+    <div class="ss-dot" id="sidebarStatusDot"></div>
+    <span id="sidebarStatusText">Partial Protection</span>
+  </div>
+</nav>
+
+<!-- Sidebar overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ============================================================
+     MAIN CONTENT
+============================================================ -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <div class="topbar-title">
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <span class="page-subtitle" id="pageSubtitle">System Overview</span>
+    </div>
+    <div class="topbar-right">
+      <div class="threat-pill" id="threatPill">
+        <span class="threat-dot" id="threatDot"></span>
+        <span id="threatText">Medium Threat</span>
+      </div>
+      <div class="topbar-score-mini">
+        Score: <strong id="topbarScore">72</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===========================================================
+       SECTION 1 — DASHBOARD
+  =========================================================== -->
+  <section class="section active" id="section-dashboard">
+
+    <!-- Stat Cards Row -->
+    <div class="stat-grid">
+
+      <div class="stat-card stat-card-primary">
+        <div class="stat-card-top">
+          <span class="stat-label">Privacy Score</span>
+          <span class="stat-icon-sm">&#9632;</span>
+        </div>
+        <div class="score-ring-wrap">
+          <svg class="score-svg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" class="ring-bg"/>
+            <circle cx="60" cy="60" r="50" class="ring-fill" id="scoreRing"/>
+          </svg>
+          <div class="score-label" id="scoreValue">72</div>
+        </div>
+        <div class="stat-sub">out of 100</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-label">Threat Level</span>
+          <span class="stat-icon-sm">&#9650;</span>
+        </div>
+        <div class="threat-meter" id="threatMeter">
+          <div class="threat-bar-bg">
+            <div class="threat-bar-fill" id="threatBarFill"></div>
+          </div>
+          <div class="threat-level-label" id="threatLevelLabel">MEDIUM</div>
+        </div>
+        <div class="stat-sub" id="threatDesc">Some controls inactive</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-label">Protection Status</span>
+          <span class="stat-icon-sm">&#9632;</span>
+        </div>
+        <div class="protection-stack">
+          <div class="prot-row" id="pRow1"><span class="prot-dot off"></span> Privacy Mode</div>
+          <div class="prot-row" id="pRow2"><span class="prot-dot off"></span> Screen Blur</div>
+          <div class="prot-row" id="pRow3"><span class="prot-dot off"></span> Info Masking</div>
+          <div class="prot-row" id="pRow4"><span class="prot-dot off"></span> Notif. Privacy</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-label">Simulated Incidents</span>
+          <span class="stat-icon-sm">&#9670;</span>
+        </div>
+        <div class="big-number" id="incidentCount">0</div>
+        <div class="stat-sub">attacks simulated</div>
+        <div class="stat-micro" id="protectedCount">0 protected &nbsp;|&nbsp; 0 exposed</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-label">Exposure Level</span>
+          <span class="stat-icon-sm">&#9633;</span>
+        </div>
+        <div class="exposure-gauge-wrap">
+          <div class="exposure-gauge">
+            <div class="gauge-fill" id="exposureGaugeFill"></div>
+          </div>
+          <div class="exposure-label" id="exposureLabel">72% Exposed</div>
+        </div>
+        <div class="stat-sub" id="exposureDesc">3 of 7 controls active</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-label">Quiz Best Score</span>
+          <span class="stat-icon-sm">&#9644;</span>
+        </div>
+        <div class="big-number" id="quizBestScore">—</div>
+        <div class="stat-sub" id="quizSubLabel">out of 10 questions</div>
+        <div class="stat-micro" id="quizAttemptLabel">0 attempts</div>
+      </div>
+
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <div class="card chart-card">
+        <div class="card-header-row">
+          <span class="card-header">Incident History</span>
+          <span class="card-header-sub">last 7 simulations</span>
+        </div>
+        <canvas id="incidentChart" height="120"></canvas>
+        <div class="chart-empty" id="incidentChartEmpty">Run simulations to populate chart</div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-header-row">
+          <span class="card-header">Privacy Score History</span>
+          <span class="card-header-sub">over time</span>
+        </div>
+        <canvas id="scoreChart" height="120"></canvas>
+        <div class="chart-empty" id="scoreChartEmpty">Interact with controls to build history</div>
+      </div>
+    </div>
+
+    <!-- Quick Controls + Activity -->
+    <div class="bottom-row">
+      <div class="card quick-controls-card">
+        <div class="card-header-row">
+          <span class="card-header">Quick Controls</span>
+        </div>
+        <div class="quick-btns">
+          <button class="qbtn" id="qBtnPrivacy" title="Privacy Mode">&#9632; Privacy</button>
+          <button class="qbtn" id="qBtnBlur" title="Blur Screen">&#9633; Blur</button>
+          <button class="qbtn" id="qBtnHide" title="Hide Info">&#9646; Hide Info</button>
+          <button class="qbtn" id="qBtnLock" title="Lock Screen">&#9670; Lock</button>
+        </div>
+      </div>
+      <div class="card activity-card">
+        <div class="card-header-row">
+          <span class="card-header">Recent Activity</span>
+          <span class="card-header-sub">latest 8 events</span>
+        </div>
+        <ul class="activity-list" id="activityList">
+          <li class="activity-item muted">No activity yet. Start using the simulator!</li>
+        </ul>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===========================================================
+       SECTION 2 — SCREEN SIMULATOR
+  =========================================================== -->
+  <section class="section" id="section-simulator">
+
+    <div class="sim-controls-bar">
+      <div class="view-tabs">
+        <button class="vtab active" id="btnNormalView">Normal View (You)</button>
+        <button class="vtab" id="btnObserverView">Observer View</button>
+        <button class="vtab" id="btnCompareView">Before / After</button>
+      </div>
+      <div class="sim-quick-toggles">
+        <button class="stoggle" id="simBtnHighlight">Highlight Exposed</button>
+        <button class="stoggle" id="simBtnMask">Mask Sensitive</button>
+        <button class="stoggle" id="simBtnNotifPrivacy">Notif. Privacy</button>
+      </div>
+    </div>
+
+    <!-- Normal / Observer screen -->
+    <div class="simulated-screen" id="simulatedScreen">
+      <div class="sim-topbar">
+        <span class="sim-dot red"></span>
+        <span class="sim-dot yellow"></span>
+        <span class="sim-dot green"></span>
+        <span class="sim-title">WorkMail Pro &mdash; Alex Johnson</span>
+        <span class="sim-time" id="simClock">09:41</span>
+      </div>
+
+      <!-- Notifications banner -->
+      <div class="sim-notifications" id="simNotifications">
+        <div class="sim-notif sensitive" id="notif1">
+          <span class="notif-app">&#9670; BankAlert</span>
+          <span class="notif-text">Transaction $2,340 from card 4821</span>
+          <span class="notif-time">now</span>
+        </div>
+        <div class="sim-notif sensitive" id="notif2">
+          <span class="notif-app">&#9633; Messages</span>
+          <span class="notif-text">Mark: "Password for the drive is Qwerty@99"</span>
+          <span class="notif-time">1m</span>
+        </div>
+        <div class="sim-notif sensitive" id="notif3">
+          <span class="notif-app">&#9636; MedPortal</span>
+          <span class="notif-text">Your HIV test result is available</span>
+          <span class="notif-time">3m</span>
+        </div>
+      </div>
+
+      <div class="sim-layout">
+        <div class="sim-sidebar">
+          <div class="sim-nav-item active-sim">&#9679; Inbox (3)</div>
+          <div class="sim-nav-item">&#9675; Sent</div>
+          <div class="sim-nav-item">&#9675; Drafts</div>
+          <div class="sim-nav-item">&#9675; Documents</div>
+          <hr class="sim-hr"/>
+          <div class="sim-nav-item">&#9675; Profile</div>
+          <div class="sim-nav-item">&#9675; Settings</div>
+        </div>
+
+        <div class="sim-main">
+          <!-- Emails -->
+          <div class="sim-email-row sensitive" data-category="Financial">
+            <div class="sim-email-sender">HR Department</div>
+            <div class="sim-email-subject">Your Salary Review &mdash; Confidential</div>
+            <div class="sim-email-preview">Dear Alex, your new annual salary is $72,500 effective Jan 1st...</div>
+          </div>
+          <div class="sim-email-row sensitive" data-category="Financial">
+            <div class="sim-email-sender">BankAlert@securebank.com</div>
+            <div class="sim-email-subject">Transaction Alert &mdash; $2,340.00 Debit</div>
+            <div class="sim-email-preview">Account ending 4821. If not you, call 1-800-SECURE immediately...</div>
+          </div>
+          <div class="sim-email-row sensitive" data-category="Medical">
+            <div class="sim-email-sender">Dr. Nguyen &mdash; MedCenter</div>
+            <div class="sim-email-subject">Your Medical Appointment Results</div>
+            <div class="sim-email-preview">Hello Alex, your blood glucose is 5.9 mmol/L. Full report attached...</div>
+          </div>
+          <div class="sim-email-row sensitive" data-category="Personal">
+            <div class="sim-email-sender">Legal &amp; Compliance</div>
+            <div class="sim-email-subject">Your NDA Agreement &mdash; Action Required</div>
+            <div class="sim-email-preview">Please sign the attached Non-Disclosure Agreement by Friday 5 PM...</div>
+          </div>
+
+          <!-- Account info panel -->
+          <div class="sim-account-panel sensitive" data-category="Credentials">
+            <div class="sim-account-title">&#9670; Account Details &mdash; Stored Credentials</div>
+            <div class="sim-account-row"><span>Name:</span><span>Alex Johnson</span></div>
+            <div class="sim-account-row"><span>Email:</span><span>alex.johnson@workmail.com</span></div>
+            <div class="sim-account-row"><span>Password:</span><span class="pwd-mask">MyPass@2024!</span></div>
+            <div class="sim-account-row"><span>Card No:</span><span>4821 1234 5678 9034</span></div>
+            <div class="sim-account-row"><span>PIN:</span><span>7391</span></div>
+            <div class="sim-account-row"><span>SSN:</span><span>123-45-6789</span></div>
+          </div>
+
+          <!-- Chat messages -->
+          <div class="sim-chat-panel sensitive" data-category="Communication">
+            <div class="sim-chat-title">&#9670; Messages &mdash; Mark (Manager)</div>
+            <div class="sim-chat-msg incoming">Mark: Can you send the budget spreadsheet password?</div>
+            <div class="sim-chat-msg outgoing">Alex: Sure! Budget@2024#Secure</div>
+            <div class="sim-chat-msg incoming">Mark: Also client SSN for the tax form?</div>
+            <div class="sim-chat-msg outgoing">Alex: 123-45-6789 (delete after use)</div>
+          </div>
+
+          <!-- Document panel -->
+          <div class="sim-doc-panel sensitive" data-category="Documents">
+            <div class="sim-doc-title">&#9636; Recent Documents</div>
+            <div class="sim-doc-row">&#9633; Q4_Financial_Report_CONFIDENTIAL.xlsx</div>
+            <div class="sim-doc-row">&#9633; Employee_Salary_Grid_2024.pdf</div>
+            <div class="sim-doc-row">&#9633; Client_Database_Export_Dec.csv</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Before/After Compare (hidden by default) -->
+    <div class="compare-wrap" id="compareWrap" style="display:none;">
+      <div class="compare-pane">
+        <div class="compare-label danger-label">&#9650; UNPROTECTED — Observer Sees This</div>
+        <div class="compare-screen unprotected-screen-sm">
+          <div class="cs-row"><b>Email:</b> alex.johnson@workmail.com</div>
+          <div class="cs-row"><b>Password:</b> MyPass@2024!</div>
+          <div class="cs-row"><b>Card:</b> 4821 1234 5678 9034</div>
+          <div class="cs-row"><b>PIN:</b> 7391</div>
+          <div class="cs-row"><b>SSN:</b> 123-45-6789</div>
+          <div class="cs-row"><b>Salary:</b> $72,500/yr</div>
+        </div>
+      </div>
+      <div class="compare-pane">
+        <div class="compare-label success-label">&#9632; PROTECTED — Observer Sees This</div>
+        <div class="compare-screen protected-screen-sm">
+          <div class="cs-row"><b>Email:</b> <span class="masked">•••••@••••••.com</span></div>
+          <div class="cs-row"><b>Password:</b> <span class="masked">••••••••••</span></div>
+          <div class="cs-row"><b>Card:</b> <span class="masked">•••• •••• •••• ••••</span></div>
+          <div class="cs-row"><b>PIN:</b> <span class="masked">••••</span></div>
+          <div class="cs-row"><b>SSN:</b> <span class="masked">•••-••-••••</span></div>
+          <div class="cs-row"><b>Salary:</b> <span class="masked">$••,•••/yr</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="observer-banner" id="observerBanner" style="display:none;">
+      &#9650; <strong>Observer View Active:</strong> This simulates what a nearby attacker sees. All data is fictional.
+    </div>
+
+  </section>
+
+  <!-- ===========================================================
+       SECTION 3 — PRIVACY CONTROLS
+  =========================================================== -->
+  <section class="section" id="section-controls">
+    <div class="controls-grid">
+
+      <div class="ctrl-card" id="ctrlPrivacyMode">
+        <div class="ctrl-icon">&#9632;</div>
+        <div class="ctrl-title">Privacy Mode</div>
+        <div class="ctrl-desc">Master switch. Activates blur + info masking + notification privacy simultaneously.</div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="togglePrivacyMode" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+        <div class="ctrl-badge off" id="badgePrivacyMode">OFF</div>
+      </div>
+
+      <div class="ctrl-card" id="ctrlBlur">
+        <div class="ctrl-icon">&#9633;</div>
+        <div class="ctrl-title">Screen Blur</div>
+        <div class="ctrl-desc">Applies a heavy blur to the simulated screen, obscuring content from observers.</div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggleBlur" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+        <div class="ctrl-badge off" id="badgeBlur">OFF</div>
+      </div>
+
+      <div class="ctrl-card" id="ctrlHide">
+        <div class="ctrl-icon">&#9646;</div>
+        <div class="ctrl-title">Sensitive Info Masking</div>
+        <div class="ctrl-desc">Masks emails, passwords, card numbers and messages with bullet placeholders.</div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggleHide" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+        <div class="ctrl-badge off" id="badgeHide">OFF</div>
+      </div>
+
+      <div class="ctrl-card" id="ctrlNotif">
+        <div class="ctrl-icon">&#9670;</div>
+        <div class="ctrl-title">Notification Privacy</div>
+        <div class="ctrl-desc">Hides notification content on the simulated screen, showing only the app name.</div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggleNotif" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+        <div class="ctrl-badge off" id="badgeNotif">OFF</div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-icon">&#9679;</div>
+        <div class="ctrl-title">Screen Lock</div>
+        <div class="ctrl-desc">Locks the application with a PIN overlay. Simulates OS screen lock behaviour.</div>
+        <button class="btn btn-accent" id="btnScreenLock">Lock Screen</button>
+        <div class="ctrl-badge" id="lockStatus">UNLOCKED</div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-icon">&#9675;</div>
+        <div class="ctrl-title">Reset All Controls</div>
+        <div class="ctrl-desc">Disables all protection controls and resets the simulator to unprotected state.</div>
+        <button class="btn btn-outline-danger" id="btnResetControls">Reset All</button>
+        <div class="ctrl-badge off" id="badgeReset">ALL OFF</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       SECTION 4 — ATTACK LAB
+  =========================================================== -->
+  <section class="section" id="section-attacks">
+
+    <div class="attack-tabs">
+      <button class="atab active" data-atab="shoulder">Shoulder Surfing</button>
+      <button class="atab" data-atab="notification">Notification Exposure</button>
+      <button class="atab" data-atab="exposure">Screen Exposure Test</button>
+    </div>
+
+    <!-- SUB: Shoulder Surfing -->
+    <div class="atab-panel active" id="atab-shoulder">
+      <div class="attack-two-col">
+        <div class="card">
+          <div class="card-header-row"><span class="card-header">&#9650; Unprotected Screen</span></div>
+          <div class="attack-screen-box unprotected-box">
+            <div class="ab-row"><span class="ab-k">Email:</span><span class="ab-v">alex.johnson@workmail.com</span></div>
+            <div class="ab-row"><span class="ab-k">Password:</span><span class="ab-v">MyPass@2024!</span></div>
+            <div class="ab-row"><span class="ab-k">Card No:</span><span class="ab-v">4821 1234 5678 9034</span></div>
+            <div class="ab-row"><span class="ab-k">PIN:</span><span class="ab-v">7391</span></div>
+            <div class="ab-row"><span class="ab-k">Salary:</span><span class="ab-v">$72,500 / yr</span></div>
+            <div class="ab-row"><span class="ab-k">SSN:</span><span class="ab-v">123-45-6789</span></div>
+          </div>
+          <div class="verdict-bar danger-bar">&#10007; Fully visible to attacker</div>
+        </div>
+        <div class="card">
+          <div class="card-header-row"><span class="card-header">&#9632; Protected Screen</span></div>
+          <div class="attack-screen-box protected-box">
+            <div class="ab-row"><span class="ab-k">Email:</span><span class="ab-v ab-masked">•••••@••••••.com</span></div>
+            <div class="ab-row"><span class="ab-k">Password:</span><span class="ab-v ab-masked">••••••••••</span></div>
+            <div class="ab-row"><span class="ab-k">Card No:</span><span class="ab-v ab-masked">•••• •••• •••• ••••</span></div>
+            <div class="ab-row"><span class="ab-k">PIN:</span><span class="ab-v ab-masked">••••</span></div>
+            <div class="ab-row"><span class="ab-k">Salary:</span><span class="ab-v ab-masked">$••,•••/yr</span></div>
+            <div class="ab-row"><span class="ab-k">SSN:</span><span class="ab-v ab-masked">•••-••-••••</span></div>
+          </div>
+          <div class="verdict-bar success-bar">&#10003; Data hidden from attacker</div>
+        </div>
+      </div>
+
+      <div class="card attack-run-card">
+        <h3>Run Shoulder Surfing Simulation</h3>
+        <p>Click the button to simulate an attacker looking at your screen. The result depends on whether privacy controls are active.</p>
+        <button class="btn btn-accent" id="btnSimulateAttack">&#9650; Run Simulation</button>
+        <div class="attack-result-box" id="attackResult" style="display:none;"></div>
+        <div class="risk-score-row" id="ssRiskRow" style="display:none;">
+          <span>Shoulder Surf Risk Score:</span>
+          <div class="risk-score-pill" id="ssRiskPill">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB: Notification Exposure -->
+    <div class="atab-panel" id="atab-notification">
+      <div class="card">
+        <h3>Notification Exposure Simulation</h3>
+        <p class="section-desc">Demonstrates how incoming notifications expose private information on an unlocked screen.</p>
+
+        <div class="notif-demo-wrap">
+          <div class="notif-demo-screen" id="notifDemoScreen">
+            <div class="nds-topbar">Incoming Notifications</div>
+            <div class="nds-notif" id="ndNotif1">
+              <div class="nds-app">&#9670; BankAlert</div>
+              <div class="nds-content" id="ndContent1">Transaction $2,340 debited from card ending 4821</div>
+            </div>
+            <div class="nds-notif" id="ndNotif2">
+              <div class="nds-app">&#9633; WhatsUp</div>
+              <div class="nds-content" id="ndContent2">Mark: "The server password is Prod@2024!Admin"</div>
+            </div>
+            <div class="nds-notif" id="ndNotif3">
+              <div class="nds-app">&#9636; MedPortal</div>
+              <div class="nds-content" id="ndContent3">Your HIV screening result is ready. Click to view.</div>
+            </div>
+            <div class="nds-notif" id="ndNotif4">
+              <div class="nds-app">&#9644; HR System</div>
+              <div class="nds-content" id="ndContent4">Your performance rating: 2/5. Probation notice attached.</div>
+            </div>
+          </div>
+          <div class="notif-controls">
+            <button class="btn btn-accent" id="btnShowNotifs">Show All Notifications</button>
+            <button class="btn btn-outline" id="btnPrivateNotifs">Enable Notification Privacy</button>
+            <div class="notif-status-msg" id="notifStatusMsg"></div>
+          </div>
+        </div>
+
+        <div class="card info-box-card" style="margin-top:16px;">
+          <strong>Why This Matters:</strong> On public transport, in cafes, or in open-plan offices, these notifications
+          are visible to anyone nearby. Enabling notification privacy hides the content and shows only the app name.
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB: Screen Exposure Test -->
+    <div class="atab-panel" id="atab-exposure">
+      <div class="card">
+        <h3>Screen Exposure Test</h3>
+        <p class="section-desc">Analyses the simulated screen and calculates how much sensitive information is currently exposed.</p>
+        <button class="btn btn-accent" id="btnRunExposureTest">&#9670; Run Exposure Test</button>
+
+        <div id="exposureTestResults" style="display:none; margin-top:20px;">
+          <div class="exposure-score-display">
+            <div class="esd-label">Exposure Score</div>
+            <div class="esd-value" id="exposureScore">0%</div>
+          </div>
+          <div class="exposure-categories" id="exposureCategories"></div>
+          <div class="exposure-recs" id="exposureRecs"></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===========================================================
+       SECTION 5 — RISK ANALYSIS
+  =========================================================== -->
+  <section class="section" id="section-risk">
+
+    <div class="risk-grid">
+
+      <div class="card risk-meter-card">
+        <div class="card-header-row"><span class="card-header">Privacy Risk Meter</span></div>
+        <div class="risk-arc-wrap">
+          <svg class="risk-arc-svg" viewBox="0 0 200 110">
+            <path d="M20,100 A80,80 0 0,1 180,100" class="risk-arc-bg"/>
+            <path d="M20,100 A80,80 0 0,1 180,100" class="risk-arc-fill" id="riskArcFill"/>
+            <text x="100" y="92" class="risk-arc-label" id="riskArcLabel">HIGH</text>
+            <text x="100" y="108" class="risk-arc-sub" id="riskArcSub">72 / 100</text>
+          </svg>
+        </div>
+        <div class="risk-classification" id="riskClassification">
+          <span class="risk-badge high" id="riskBadge">HIGH RISK</span>
+        </div>
+        <div class="stat-sub" id="riskScoreExplain">Score based on current protection settings and activity</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row"><span class="card-header">Exposure Heatmap</span></div>
+        <div class="heatmap-grid" id="heatmapGrid">
+          <!-- filled by JS -->
+        </div>
+        <div class="stat-sub" style="margin-top:10px;">Each cell = one sensitive data category</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row"><span class="card-header">Risk Classification</span></div>
+        <div class="risk-class-table">
+          <div class="rct-row">
+            <span class="rct-band high-band"></span>
+            <span class="rct-label">High Risk (60–100)</span>
+            <span class="rct-action">Immediate action needed</span>
+          </div>
+          <div class="rct-row">
+            <span class="rct-band med-band"></span>
+            <span class="rct-label">Medium Risk (30–59)</span>
+            <span class="rct-action">Enable more controls</span>
+          </div>
+          <div class="rct-row">
+            <span class="rct-band low-band"></span>
+            <span class="rct-label">Low Risk (0–29)</span>
+            <span class="rct-action">Good protection level</span>
+          </div>
+        </div>
+        <div class="card-header-row" style="margin-top:16px;"><span class="card-header">Score Calculation</span></div>
+        <div class="score-formula">
+          <div class="sf-row"><span>Base risk:</span><span>100 points</span></div>
+          <div class="sf-row"><span>Privacy mode on:</span><span>−30 pts</span></div>
+          <div class="sf-row"><span>Blur enabled:</span><span>−15 pts</span></div>
+          <div class="sf-row"><span>Info masking on:</span><span>−12 pts</span></div>
+          <div class="sf-row"><span>Notif. privacy on:</span><span>−10 pts</span></div>
+          <div class="sf-row"><span>Screen locked:</span><span>−8 pts (each)</span></div>
+          <div class="sf-row"><span>Quiz 10/10:</span><span>−10 pts bonus</span></div>
+        </div>
+      </div>
+
+      <div class="card full-risk-card">
+        <div class="card-header-row">
+          <span class="card-header">Privacy Audit</span>
+          <button class="btn btn-accent small-btn" id="btnRunAudit">Run Audit</button>
+        </div>
+        <div class="audit-list" id="auditList">
+          <div class="audit-placeholder">Click "Run Audit" to perform a full privacy check.</div>
+        </div>
+      </div>
+
+      <div class="card full-risk-card">
+        <div class="card-header-row"><span class="card-header">Personalised Recommendations</span></div>
+        <ul class="rec-list" id="riskRecList"></ul>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ===========================================================
+       SECTION 6 — ANALYTICS
+  =========================================================== -->
+  <section class="section" id="section-analytics">
+
+    <div class="analytics-topbar">
+      <button class="btn btn-accent" id="btnDownloadReport">&#9646; Download Report</button>
+      <button class="btn btn-outline-danger small-btn" id="btnClearData">Clear All Data</button>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="card an-chart-card">
+        <div class="card-header-row">
+          <span class="card-header">Incident History Chart</span>
+        </div>
+        <canvas id="analyticsIncidentChart" height="150"></canvas>
+        <div class="chart-empty" id="anIncidentEmpty">No incidents recorded yet.</div>
+      </div>
+      <div class="card an-chart-card">
+        <div class="card-header-row">
+          <span class="card-header">Privacy Score Over Time</span>
+        </div>
+        <canvas id="analyticsScoreChart" height="150"></canvas>
+        <div class="chart-empty" id="anScoreEmpty">No score history yet.</div>
+      </div>
+    </div>
+
+    <div class="card full-width" style="margin-top:20px;">
+      <div class="card-header-row">
+        <span class="card-header">Quiz Performance History</span>
+      </div>
+      <table class="data-table" id="quizHistTable">
+        <thead><tr><th>#</th><th>Date</th><th>Score</th><th>Grade</th></tr></thead>
+        <tbody id="quizHistBody">
+          <tr><td colspan="4" class="table-empty">No quiz attempts yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card full-width" style="margin-top:20px;">
+      <div class="card-header-row">
+        <span class="card-header">Protection Activity Statistics</span>
+      </div>
+      <div class="stats-row-4">
+        <div class="stat-pill"><div class="sp-num" id="anPrivacyUses">0</div><div class="sp-label">Privacy Mode Uses</div></div>
+        <div class="stat-pill"><div class="sp-num" id="anBlurUses">0</div><div class="sp-label">Blur Activations</div></div>
+        <div class="stat-pill"><div class="sp-num" id="anLockCount">0</div><div class="sp-label">Screen Locks</div></div>
+        <div class="stat-pill"><div class="sp-num" id="anAuditCount">0</div><div class="sp-label">Audits Run</div></div>
+      </div>
+    </div>
+
+    <div class="card full-width" style="margin-top:20px;">
+      <div class="card-header-row">
+        <span class="card-header">Full Activity Log</span>
+      </div>
+      <table class="data-table" id="activityTable">
+        <thead><tr><th>Time</th><th>Event</th></tr></thead>
+        <tbody id="activityTableBody">
+          <tr><td colspan="2" class="table-empty">No activity recorded.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- ===========================================================
+       SECTION 7 — AWARENESS QUIZ
+  =========================================================== -->
+  <section class="section" id="section-quiz">
+    <div class="quiz-wrap">
+      <div class="quiz-header-card">
+        <h2>Privacy Awareness Quiz</h2>
+        <p class="quiz-intro">10 multiple-choice questions on screen privacy and cybersecurity. Select one answer per question, then submit.</p>
+        <div class="quiz-meta-row">
+          <span>10 Questions</span>
+          <span>Auto-scored</span>
+          <span>Answers explained</span>
+          <span>Results saved</span>
+        </div>
+      </div>
+      <div id="quizQuestions"></div>
+      <div class="quiz-actions" id="quizActions">
+        <button class="btn btn-accent" id="btnSubmitQuiz">Submit Answers</button>
+        <button class="btn btn-outline" id="btnResetQuiz" style="display:none;">Try Again</button>
+      </div>
+      <div class="quiz-results" id="quizResults" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       SECTION 8 — COLLEGE PRESENTATION
+  =========================================================== -->
+  <section class="section" id="section-presentation">
+    <div class="pres-tabs">
+      <button class="ptab active" data-ptab="overview">Overview</button>
+      <button class="ptab" data-ptab="tech">Technology</button>
+      <button class="ptab" data-ptab="architecture">Architecture</button>
+      <button class="ptab" data-ptab="demo">Demo Guide</button>
+      <button class="ptab" data-ptab="viva">Viva Q&amp;A</button>
+      <button class="ptab" data-ptab="script">Script</button>
+      <button class="ptab" data-ptab="future">Future Scope</button>
+    </div>
+
+    <!-- Overview -->
+    <div class="ptab-panel active" id="ptab-overview">
+      <div class="pres-card">
+        <h2>Smart Screen Privacy Simulator 2.0</h2>
+        <div class="pres-badge">College ICT Final Project</div>
+      </div>
+      <div class="pres-two-col">
+        <div class="card">
+          <div class="card-header">Abstract</div>
+          <p>Smart Screen Privacy Simulator 2.0 is an interactive, browser-based cybersecurity awareness tool built using
+          HTML5, CSS3, and Vanilla JavaScript. It simulates real-world privacy threats such as shoulder surfing and notification
+          exposure, demonstrates the effect of privacy controls in real time, and educates users through an interactive quiz
+          and risk analysis. All data is fictional and entirely local — no server or internet connection is required.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">Problem Statement</div>
+          <p>In 2024, over 30% of data breaches involved simple visual observation — people looking over victims' shoulders
+          at ATMs, cafes, offices, and public transport. Most users are unaware of how much sensitive information is
+          visually exposed on their screens. This project simulates those threats to build awareness and teach mitigation
+          techniques without requiring any real personal data.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">Objectives</div>
+          <ul class="pres-list">
+            <li>Simulate shoulder surfing and notification exposure attacks using fictional data.</li>
+            <li>Demonstrate the visual effect of privacy controls (blur, masking, screen lock).</li>
+            <li>Provide a dynamic risk analysis engine based on current protection settings.</li>
+            <li>Educate users through a 10-question multiple-choice quiz.</li>
+            <li>Generate a downloadable privacy report from LocalStorage data.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header">Scope</div>
+          <ul class="pres-list">
+            <li><strong>In Scope:</strong> Simulated attacks, privacy controls, risk scoring, quiz, analytics, report generation.</li>
+            <li><strong>Out of Scope:</strong> Real webcam access, actual network monitoring, real user data, OS-level integration.</li>
+            <li><strong>Platform:</strong> Any modern browser — Chrome, Edge, Firefox (offline capable).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technology -->
+    <div class="ptab-panel" id="ptab-tech">
+      <div class="pres-two-col">
+        <div class="card">
+          <div class="card-header">HTML5 — Structure</div>
+          <p>HTML provides the skeleton of the application. Every visual element — the sidebar, cards, the simulated screen, quiz questions, and lock overlay — is defined as an HTML element. Semantic tags like <code>&lt;section&gt;</code>, <code>&lt;header&gt;</code>, and <code>&lt;nav&gt;</code> make the structure clear and accessible.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">CSS3 — Design and Animations</div>
+          <p>CSS3 handles all visual styling: the dark navy colour palette, card layouts, animated score rings (SVG stroke-dashoffset), blur filters (filter: blur), toggle switches, and responsive grid layouts. CSS custom properties (variables) ensure consistent colours throughout the application without repetition.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">Vanilla JavaScript — Logic</div>
+          <p>JavaScript connects all the pieces. It listens for button clicks (addEventListener), reads and writes state, updates the DOM dynamically (getElementById, innerHTML), runs the quiz scoring algorithm, calculates the risk score formula, draws charts on HTML Canvas, and generates the downloadable report. No frameworks — every function is written manually.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">LocalStorage — Persistence</div>
+          <p>LocalStorage is a browser key-value store that saves data permanently without a database. This project saves the entire application state (scores, activity history, quiz results, control settings) as a JSON string under the key <code>"sps_state"</code>. When the page is refreshed, the state is loaded back — data is never lost.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">HTML Canvas — Charts</div>
+          <p>The incident history and privacy score charts are drawn directly on HTML <code>&lt;canvas&gt;</code> elements using the 2D drawing API. JavaScript calculates bar heights and draws rectangles (<code>fillRect</code>), axes (<code>strokeStyle</code>), and labels (<code>fillText</code>) without any external chart library.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">How They Work Together</div>
+          <p>HTML defines what exists. CSS controls what it looks like. JavaScript decides what happens when you interact with it. LocalStorage remembers what happened. Canvas visualises the data. All five technologies communicate through the browser's Document Object Model (DOM) — a live tree of every element on the page.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Architecture -->
+    <div class="ptab-panel" id="ptab-architecture">
+      <div class="card">
+        <div class="card-header">System Architecture</div>
+        <div class="arch-diagram">
+          <div class="arch-box user-box">USER</div>
+          <div class="arch-arrow">&#9660;</div>
+          <div class="arch-box">HTML Interface (index.html)<br/><span class="arch-sub">Sidebar, Sections, Forms, Canvas</span></div>
+          <div class="arch-arrow">&#9660;</div>
+          <div class="arch-box">JavaScript Application Logic (script.js)<br/><span class="arch-sub">Event Listeners, State Management, DOM Updates</span></div>
+          <div class="arch-arrow">&#9660;</div>
+          <div class="arch-row-3">
+            <div class="arch-box-sm">Privacy Simulation<br/><span class="arch-sub">Blur / Mask / Lock</span></div>
+            <div class="arch-box-sm">Risk Engine<br/><span class="arch-sub">Score Formula</span></div>
+            <div class="arch-box-sm">Quiz Engine<br/><span class="arch-sub">Score + Explain</span></div>
+          </div>
+          <div class="arch-arrow">&#9660;</div>
+          <div class="arch-box">LocalStorage (Browser)<br/><span class="arch-sub">sps_state JSON — persists across refreshes</span></div>
+          <div class="arch-arrow">&#9660;</div>
+          <div class="arch-box">Dashboard + Analytics + Report<br/><span class="arch-sub">Rendered from saved state</span></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">Working Methodology</div>
+        <ol class="pres-steps">
+          <li><strong>User opens index.html</strong> in a browser. No server needed.</li>
+          <li><strong>JavaScript boots</strong> (DOMContentLoaded), loads saved state from LocalStorage or creates a default state.</li>
+          <li><strong>Dashboard renders</strong> — score ring animates, threat level and stats populate from state.</li>
+          <li><strong>User interacts</strong> — clicks a control toggle, runs a simulation, or answers a quiz question.</li>
+          <li><strong>Event listener fires</strong> — the corresponding JavaScript function updates the state object.</li>
+          <li><strong>State is saved</strong> to LocalStorage as JSON (saveState()).</li>
+          <li><strong>DOM is updated</strong> — relevant cards, charts, badges re-render with new values.</li>
+          <li><strong>Activity is logged</strong> — a timestamped entry is added to the activity list.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Demo Guide -->
+    <div class="ptab-panel" id="ptab-demo">
+      <div class="card">
+        <div class="card-header">Step-by-Step Demonstration Script</div>
+        <ol class="demo-steps">
+          <li><strong>Introduce the project.</strong> Say: "This is Smart Screen Privacy Simulator 2.0, a cybersecurity awareness tool that demonstrates visual privacy threats."</li>
+          <li><strong>Open the Dashboard.</strong> Point to the Privacy Score ring, Threat Level meter, and protection status indicators. Explain that all values are calculated from actual activity.</li>
+          <li><strong>Explain the Privacy Score.</strong> Say: "The score starts at 50 and increases as you enable protections. It reflects how well-protected the simulated screen is right now."</li>
+          <li><strong>Navigate to Screen Simulator.</strong> Show the fictional computer screen with emails, account details, and messages.</li>
+          <li><strong>Demonstrate Normal vs Observer View.</strong> Click "Observer View" — the screen blurs slightly and dims, simulating distance and angle. Click "Before / After" to show side-by-side comparison.</li>
+          <li><strong>Navigate to Attack Lab → Shoulder Surfing.</strong> Click "Run Simulation" with no controls active. Show the VULNERABLE result.</li>
+          <li><strong>Navigate to Privacy Controls.</strong> Enable Privacy Mode (master toggle). Show all four protection indicators turn green on the Dashboard.</li>
+          <li><strong>Return to Attack Lab.</strong> Run the simulation again. Show the PROTECTED result and compare with the previous vulnerable result.</li>
+          <li><strong>Demonstrate Notification Exposure.</strong> Click the Notification Exposure tab. Click "Show All Notifications" to show sensitive content. Then click "Enable Notification Privacy" to show how content is hidden.</li>
+          <li><strong>Navigate to Risk Analysis.</strong> Run the Audit. Show the heatmap and risk meter changing based on current settings.</li>
+          <li><strong>Navigate to Awareness Quiz.</strong> Answer 3–4 questions live and submit. Show the automatic scoring and answer explanations.</li>
+          <li><strong>Navigate to Analytics.</strong> Click "Download Report" — a TXT file is downloaded with the full privacy report.</li>
+          <li><strong>Conclude.</strong> Say: "The entire project runs offline using HTML, CSS, and JavaScript. All data is fictional, all processing is in the browser, and results are saved in LocalStorage."</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Viva Q&A -->
+    <div class="ptab-panel" id="ptab-viva">
+      <div class="card">
+        <div class="card-header">25 Viva Questions and Answers</div>
+        <div class="viva-list" id="vivaList">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Script -->
+    <div class="ptab-panel" id="ptab-script">
+      <div class="card">
+        <div class="card-header">3–5 Minute Presentation Script</div>
+        <div class="pres-script">
+          <p><strong>[Introduction — 30 seconds]</strong><br/>
+          "Good morning, respected panel. My name is [Your Name], and today I am presenting my final ICT project: Smart Screen Privacy Simulator 2.0.
+          This is a browser-based cybersecurity awareness application that simulates real-world visual privacy threats — specifically, shoulder surfing and notification exposure —
+          and demonstrates how simple privacy controls can protect sensitive information."</p>
+
+          <p><strong>[Problem and Purpose — 30 seconds]</strong><br/>
+          "The problem I am addressing is visual data theft. Studies show that over 30 percent of data breaches involve
+          simple observation — someone looking at your screen on public transport, in a coffee shop, or over your shoulder at a desk.
+          Most people are unaware of this risk. My project creates a safe, fictional simulation to teach users what attackers can see and what they can do about it."</p>
+
+          <p><strong>[Technology — 45 seconds]</strong><br/>
+          "The application is built using three core web technologies. HTML5 provides the page structure and all interface elements.
+          CSS3 handles the visual design — the dark dashboard theme, animated controls, and blur filters.
+          Vanilla JavaScript manages all the application logic: event handling, risk score calculation, quiz scoring, and generating the downloadable report.
+          Data is saved permanently using the browser's LocalStorage, so nothing is lost when you refresh the page.
+          There is no backend server, no database, and no external dependencies. It works completely offline."</p>
+
+          <p><strong>[Key Features — 60 seconds]</strong><br/>
+          "The application has eight main sections. The Dashboard shows a live privacy score, threat level, and protection status.
+          The Screen Simulator displays a fictional computer with emails, messages, and account details — you can switch between Normal View, Observer View, and a Before-After comparison.
+          The Attack Lab demonstrates shoulder surfing and notification exposure, with a risk score that changes based on your controls.
+          The Privacy Controls section has four toggle switches — Privacy Mode, Screen Blur, Information Masking, and Notification Privacy.
+          The Risk Analysis section shows a visual risk meter, exposure heatmap, and runs a full privacy audit.
+          The Analytics section shows activity charts, quiz history, and generates a downloadable report.
+          Finally, the Awareness Quiz tests knowledge with 10 questions and provides explanations for every answer."</p>
+
+          <p><strong>[Live Demonstration — 60 seconds]</strong><br/>
+          "Let me demonstrate quickly. Here on the Dashboard, you can see the Privacy Score is calculated from the controls I have enabled.
+          If I go to the Screen Simulator and switch to Observer View, you can see how the screen appears to someone nearby.
+          In the Attack Lab, running a simulation with no controls shows a vulnerable result — the attacker can see all sensitive data.
+          Now I enable Privacy Mode — and running the simulation again shows a protected result.
+          This directly demonstrates the importance of using screen privacy controls in real life."</p>
+
+          <p><strong>[Conclusion — 30 seconds]</strong><br/>
+          "In conclusion, Smart Screen Privacy Simulator 2.0 is a fully functional, offline cybersecurity awareness tool
+          that teaches visual privacy concepts through interactive simulation. It is entirely built with standard web technologies
+          and requires no installation. I believe it successfully addresses the problem of visual data theft awareness.
+          Thank you. I am happy to answer any questions."</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Future Scope -->
+    <div class="ptab-panel" id="ptab-future">
+      <div class="card">
+        <div class="card-header">Future Scope — Possible Improvements</div>
+        <p class="section-desc" style="margin-bottom:16px;">The following are future possibilities, not currently implemented features.</p>
+        <div class="future-list">
+          <div class="future-item">
+            <div class="future-title">AI-Assisted Privacy Recommendations</div>
+            <p>An AI model could analyse usage patterns and provide personalised advice — for example, detecting that a user frequently works in public and recommending specific privacy configurations.</p>
+          </div>
+          <div class="future-item">
+            <div class="future-title">Real-Time Screen Analysis (opt-in)</div>
+            <p>With explicit user permission, computer vision running locally in the browser (via TensorFlow.js) could analyse the user's own screen for exposed sensitive patterns such as visible passwords or credit card numbers.</p>
+          </div>
+          <div class="future-item">
+            <div class="future-title">Operating System Integration</div>
+            <p>A native desktop application version could hook into OS-level events — detecting when the screen lock activates, when a webcam activates (suggesting someone is watching), or when the user moves to a public network.</p>
+          </div>
+          <div class="future-item">
+            <div class="future-title">Privacy Filter Hardware Integration</div>
+            <p>Physical privacy screen filters exist that narrow the viewing angle of monitors. A future version could integrate with hardware APIs to programmatically control the viewing angle based on detected bystanders.</p>
+          </div>
+          <div class="future-item">
+            <div class="future-title">Multi-User Dashboard</div>
+            <p>An organisation-level version could aggregate privacy scores across a team, showing which employees need training, and generating compliance reports for IT security departments.</p>
+          </div>
+          <div class="future-item">
+            <div class="future-title">Gamification and Badges</div>
+            <p>A badge and achievement system could reward users for completing the quiz with a perfect score, running all simulations, or maintaining a high privacy score for a week — increasing engagement and retention.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ============================================================
+     SCREEN LOCK OVERLAY
+============================================================ -->
+<div class="lock-overlay" id="lockOverlay" style="display:none;">
+  <div class="lock-box">
+    <div class="lock-pulse"></div>
+    <div class="lock-icon-wrap">&#9679;</div>
+    <div class="lock-title">Screen Locked</div>
+    <div class="lock-sub">SmartPrivacy 2.0 Protection Active</div>
+    <input type="password" class="lock-input" id="lockInput" placeholder="Enter PIN: 1234" maxlength="8" autocomplete="off" />
+    <button class="btn btn-accent" id="btnUnlock">Unlock</button>
+    <div class="lock-hint">Default PIN: 1234</div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
